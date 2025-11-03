@@ -1,0 +1,34 @@
+On Pi :-
+
+libcamera-vid -t 0 --width 640 --height 480 --framerate 30 --bitrate 2000000 -o - | \
+gst-launch-1.0 fdsrc ! h264parse ! rtph264pay config-interval=1 pt=96 ! \
+udpsink host=192.168.0.106 port=5000 sync=false async=false
+(for live seeing of camera)
+
+libcamera-vid -t 0 --width 640 --height 480 --framerate 30 --bitrate 2000000 -o - | \
+gst-launch-1.0 fdsrc ! h264parse ! rtph264pay config-interval=1 pt=96 ! \
+udpsink host=192.168.0.106 port=5000 sync=false async=false
+(For Saving video)
+
+libcamera-vid -t 0 --width 640 --height 480 --framerate 30 --bitrate 2000000 -o - | \
+gst-launch-1.0 fdsrc ! h264parse ! rtph264pay config-interval=1 pt=96 ! \
+udpsink host=192.168.0.106 port=5000 sync=false async=false
+(For live video capturing and saving)
+
+On Kali :-
+gst-launch-1.0 udpsrc port=5000 ! application/x-rtp, payload=96 ! rtph264depay ! avdec_h264 ! videoconvert ! autovideosink sync=false
+(for Live video capturing)
+
+gst-launch-1.0 -v udpsrc port=5000 caps="application/x-rtp, media=(string)video, encoding-name=(string)H264" \
+    ! rtph264depay ! h264parse ! mp4mux ! filesink location=video.mp4
+(for saving of video and view)
+
+gst-launch-1.0 -e udpsrc port=5000 caps="application/x-rtp, media=(string)video, encoding-name=(string)H264" \
+    ! rtph264depay ! tee name=t \
+    t. ! queue ! h264parse ! mp4mux ! filesink location=video.mp4 \
+    t. ! queue ! decodebin ! autovideosink
+(for live video seeing and capturing)
+
+
+For Detection Code :-
+Run research.py
